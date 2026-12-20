@@ -1,0 +1,50 @@
+{"short": "Car loan calculator", "title": "Car loan calculator with NJ sales tax and total interest | Car Loan Compass", "desc": "Free car loan calculator: monthly payment, total interest and the real cost of a longer term, with New Jersey's 6.625% sales tax built in. Nothing is sent anywhere."}
+---
+<div class="wrap narrow">
+{crumbs}
+<header class="ahead"><h1>Car loan calculator</h1><p class="lede">See your monthly payment, the total interest, and what a different rate or term would change. New Jersey's 6.625% sales tax is included by default. Everything runs in your browser.</p></header>
+<form class="calc" id="calc" onsubmit="return false">
+<div>
+<label>Car price ($)<input id="price" type="number" inputmode="decimal" min="0" step="100" value="15000"></label>
+<label>Down payment and trade-in equity ($)<input id="down" type="number" inputmode="decimal" min="0" step="100" value="2000"></label>
+<label>Fees rolled into the loan ($)<input id="fees" type="number" inputmode="decimal" min="0" step="10" value="600"></label>
+<label>APR (%)<input id="apr" type="number" inputmode="decimal" min="0" max="40" step="0.1" value="9.9"></label>
+<label>Term<select id="term"><option>36</option><option>48</option><option selected>60</option><option>72</option><option>84</option></select></label>
+<label style="font-weight:500"><input id="tax" type="checkbox" checked style="display:inline;width:auto;margin-right:6px">Add NJ sales tax (6.625%)</label>
+</div>
+<div class="out" aria-live="polite">
+<p class="meta" style="margin:0">Estimated monthly payment</p>
+<p class="big" id="pay">$0</p>
+<dl>
+<dt>Amount financed</dt><dd id="fin"></dd>
+<dt>Total interest</dt><dd id="int"></dd>
+<dt>Total of payments</dt><dd id="tot"></dd>
+</dl>
+<h3 style="margin-top:22px;font-size:17px">Same loan, other terms</h3>
+<div class="tablewrap" style="margin:0"><table id="cmp"></table></div>
+</div>
+</form>
+<article class="prose">
+<h2>How the payment is calculated</h2>
+<p>The calculator uses the standard amortization formula lenders use: payment = P × r ÷ (1 − (1 + r)<sup>−n</sup>), where P is the amount financed, r is the APR divided by 12, and n is the number of months. Most buyers roll New Jersey sales tax into the loan, so the calculator adds it to the amount financed when the box is checked. It taxes the full price, which is the cautious case: New Jersey taxes the price after a trade-in credit, so with a trade-in your tax will be a little lower.</p>
+<p>The result is an estimate. Your contract may differ by a few dollars because of the first payment date, rounding, and fees that aren't financed. Always compare against the "Amount Financed", "Finance Charge" and "Total of Payments" boxes on the federal Truth in Lending disclosure in your contract.</p>
+</article>
+</div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const money=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+  function pay(P,apr,n){const r=apr/1200;return r?P*r/(1-Math.pow(1+r,-n)):P/n;}
+  function run(){
+    const price=+$('price').value||0, down=+$('down').value||0, fees=+$('fees').value||0, apr=+$('apr').value||0, n=+$('term').value;
+    const tax=$('tax').checked?price*0.06625:0;
+    const P=Math.max(price+tax+fees-down,0);
+    const m=pay(P,apr,n);
+    $('pay').textContent=money(m);$('fin').textContent=money(P);$('int').textContent=money(m*n-P);$('tot').textContent=money(m*n);
+    let h='<thead><tr><th>Term</th><th>Monthly</th><th>Total interest</th></tr></thead><tbody>';
+    [36,48,60,72,84].forEach(t=>{const x=pay(P,apr,t);h+=`<tr${t===n?' style="font-weight:700"':''}><td>${t} mo</td><td>${money(x)}</td><td>${money(x*t-P)}</td></tr>`});
+    $('cmp').innerHTML=h+'</tbody>';
+  }
+  $('calc').addEventListener('input',run);run();
+})();
+</script>

@@ -1,0 +1,35 @@
+{
+  "name": "Car Loan Compass",
+  "owner": "muzztea",
+  "repo": "nj-car-loans",
+  "tagline": "Plain-English help with car loans, interest rates and credit for New Jersey drivers.",
+  "home_title": "Car Loan Compass: car loan rates, credit and refinancing explained for New Jersey",
+  "home_desc": "Independent, plain-English guides to auto loan interest rates, credit scores, refinancing, down payments and loan terms, plus a free car loan calculator. Written for New Jersey drivers.",
+  "about_desc": "What Car Loan Compass is, how we write, and who publishes it.",
+  "hero": "Get the rate, not just the car.",
+  "hero_sub": "Straight answers about auto loan rates, credit, terms and refinancing, written for drivers in New Jersey. No lead forms, no sign-ups.",
+  "nav": [["Rates", "topics/rates.html"], ["Credit", "topics/credit.html"], ["Refinancing", "topics/refinance.html"], ["Calculator", "tools/car-loan-calculator.html"], ["About", "about.html"]],
+  "cats": {
+    "rates":     {"label": "Interest rates", "icon": "percent", "color": "#13315c", "intro": "How auto loan APRs are set, what's a good rate today, and how to get a lower one."},
+    "credit":    {"label": "Credit and approval", "icon": "gauge", "color": "#7a2e8f", "intro": "Credit scores, bad credit, no credit, co-signers and what lenders actually check."},
+    "refinance": {"label": "Refinancing", "icon": "refresh", "color": "#0f7a5c", "intro": "When refinancing a car loan saves money, when it doesn't, and how to do it."},
+    "terms":     {"label": "Loan terms and math", "icon": "calc", "color": "#b5541b", "intro": "Term length, down payments, total interest, early payoff and the math behind your payment."},
+    "contract":  {"label": "Contracts and add-ons", "icon": "doc", "color": "#5a6270", "intro": "Reading the finance contract, dealer markups, GAP, warranties and fees to question."},
+    "nj":        {"label": "New Jersey specifics", "icon": "shield", "color": "#a3222b", "intro": "NJ sales tax, MVC title and lien rules, consumer protections and local lenders."}
+  },
+  "dealer": {
+    "name": "Exoticar Auto Group",
+    "site": "https://www.exoticarag.com/",
+    "address": "82-88 Essex St., Paterson, NJ 07501",
+    "blurb": "Car Loan Compass is published by Exoticar Auto Group, a used car dealer on Essex Street in Paterson that works with lenders for every credit situation, including first-time buyers and past credit problems.",
+    "links": {
+      "home": "https://www.exoticarag.com/",
+      "inv": "https://www.exoticarag.com/cars-for-sale-in-Paterson-NJ/used_cars",
+      "u10": "https://www.exoticarag.com/search-cars/cheap-cars-under-10000-dollars-Paterson-NJ",
+      "finance": "https://www.exoticarag.com/Dealer-Websites/Exoticar-Auto-Group-NJ/finance.aspx?IsGeneric=0&",
+      "warranty": "https://www.exoticarag.com/used-car-warranty-service-contracts-Paterson-NJ",
+      "contact": "https://www.exoticarag.com/contact-Exoticar-Auto-Group"
+    }
+  },
+  "about_html": "<h2>What this site is</h2><p>Car Loan Compass explains how car financing works, in plain English, for people buying or refinancing a car in New Jersey. We cover interest rates, credit, loan terms, the finance office, and the state rules that affect your loan.</p><h2>How we write</h2><ul><li>We show the math. When we say something costs more, we show how much.</li><li>Rules and figures come from primary sources such as the Consumer Financial Protection Bureau, the Federal Reserve, the NJ Motor Vehicle Commission and the NJ Division of Taxation, and we date-stamp anything likely to change.</li><li>We cover the downsides of every option, including ones dealers prefer.</li></ul>"
+}
