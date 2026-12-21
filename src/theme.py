@@ -69,7 +69,9 @@ class Theme:
         url = b + (path[:-10] if path.endswith("index.html") else path)
         ld = "".join('<script type="application/ld+json">' + json.dumps(o).replace("</", "<\\/") + "</script>" for o in (jsonld or []) if o)
         nav = "".join(f'<a href="{root}{h}">{esc(t)}</a>' for t, h in self.c["nav"])
-        img = f'<meta property="og:image" content="{image}">' if image else ""
+        image = image or b + "share.png"
+        img = f'<meta property="og:image" content="{image}"><meta property="og:locale" content="en_US">'
+        img += "".join(f'<meta name="{n}" content="{esc(v)}">' for n, v in (("google-site-verification", self.c.get("verify", {}).get("google")), ("msvalidate.01", self.c.get("verify", {}).get("bing"))) if v)
         return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -79,7 +81,7 @@ class Theme:
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="{og_type}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:site_name" content="{esc(self.c['name'])}">{img}
-<meta name="twitter:card" content="{'summary_large_image' if image else 'summary'}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="{esc(self.c['name'])}" href="{root}feed.xml">
 {FONTS}
@@ -95,7 +97,7 @@ class Theme:
 <footer class="foot"><div class="wrap">
 <div class="fcols"><div>{self.logo(root)}<p>{esc(self.c['tagline'])}</p></div>
 <div><h2>Topics</h2>{''.join(f'<a href="{root}topics/{k}.html">{esc(v["label"])}</a>' for k, v in self.c["cats"].items())}</div>
-<div><h2>Site</h2><a href="{root}tools/car-loan-calculator.html">Car loan calculator</a><a href="{root}posts/">All articles</a><a href="{root}about.html">About and disclosure</a><a href="{root}feed.xml">RSS feed</a></div></div>
+<div><h2>Site</h2><a href="{root}tools/car-loan-calculator.html">Car loan calculator</a><a href="{root}posts/">All articles</a><a href="{root}about.html">About and disclosure</a><a href="{root}privacy.html">Privacy</a><a href="{root}feed.xml">RSS feed</a></div></div>
 <p class="fine">General information, not financial advice. Rates, laws and lender rules change, so confirm terms with your lender before you sign. {esc(self.c['name'])} is published by {esc(self.c['dealer']['name'])}; see <a href="{root}about.html">About</a>.</p>
 </div></footer>
 </body>
@@ -152,6 +154,11 @@ class Theme:
 <p>{esc(self.c['name'])} is published by <a href="{d['site']}">{esc(d['name'])}</a>, an independent used car dealer at {esc(d['address'])}. The dealership arranges financing every day, which is where most of these questions come from. We say so because you should know who is behind what you read. When an article mentions the dealership, it is labeled.</p>
 <p>We are not a lender, we don't sell your information, and nothing here is a loan offer. The calculator runs in your browser and sends nothing anywhere.</p>
 </article></div>"""
+
+
+    def privacy(self, body):
+        return f"""<div class="wrap narrow">{self.crumbs('', [('Privacy', None)])}<header class="ahead"><h1>Privacy policy</h1><p class="lede">What this site collects, and what it doesn't.</p></header>
+<article class="prose">{body}</article></div>"""
 
     def not_found(self):
         r = f"/{self.c['repo_name']}/"
