@@ -28,6 +28,25 @@ if "--date" in sys.argv:
 esc = lambda s: html.escape(str(s), quote=True)
 
 
+def title(t):
+    """Add the site name to a title unless that pushes it past what Google shows."""
+    full = f"{t} | {CFG['name']}"
+    return full if len(full) <= 65 else t
+
+
+PUBLISHER = {"@type": "Organization", "name": CFG["name"], "url": BASE,
+             "logo": {"@type": "ImageObject", "url": BASE + "logo.png", "width": 512, "height": 512}}
+
+PRIVACY = """<h2>The short version</h2><p>We don't ask for your name, email or phone number, there are no sign-up forms, and we don't sell or share personal information.</p>
+<h2>What gets collected</h2><ul><li><b>Hosting.</b> This site is hosted on GitHub Pages. Like any web host, GitHub may log basic technical data such as IP addresses to keep the service secure. See GitHub's privacy statement.</li>
+<li><b>Fonts.</b> Pages load fonts from Google Fonts, which receives your IP address and browser details.</li>
+<li><b>Tools.</b> Any calculators on this site run entirely in your browser. Nothing you type is sent anywhere.</li></ul>
+<h2>Advertising and analytics</h2><p>We may add privacy-respecting analytics or ads (such as Google AdSense) in the future to cover costs. If we do, third parties may use cookies to show ads based on your visits to this and other sites, and this page will be updated to say so. You can opt out of personalized Google ads at <a href="https://adssettings.google.com/" rel="nofollow">Google Ads Settings</a>.</p>
+<h2>Links to other sites</h2><p>Articles link to outside sources and, where labeled, to our publisher. Those sites have their own privacy policies.</p>
+<h2>Contact</h2><p>Questions about this policy can go to our publisher through the contact page on the About page.</p>
+<p><i>Last updated December 21, 2026.</i></p>"""
+
+
 def load_posts():
     posts = {}
     folder = os.path.join(ROOT, "content", "posts")
@@ -101,13 +120,12 @@ def article(p):
     related = (same[:3] + other[:3])[:5]
     ld = [{"@context": "https://schema.org", "@type": "Article", "headline": p["title"], "description": p["desc"],
            "datePublished": p["date"].isoformat(), "dateModified": p.get("updated", p["date"].isoformat()),
-           "author": {"@type": "Organization", "name": CFG["name"], "url": BASE},
-           "publisher": {"@type": "Organization", "name": CFG["name"], "url": BASE},
+           "author": {"@type": "Organization", "name": CFG["name"], "url": BASE + "about.html"},
+           "publisher": PUBLISHER, "inLanguage": "en-US",
+           "image": BASE + (f"photos/{p['photo']}.jpg" if p.get("photo") else "share.png"),
            "mainEntityOfPage": BASE + path}]
-    if p.get("photo"):
-        ld[0]["image"] = BASE + f"photos/{p['photo']}.jpg"
     ld.append(T.crumbs_ld([(CFG["cats"][p["cat"]]["label"], f"topics/{p['cat']}.html"), (p["short"], path)]))
-    write(path, T.page(path, f"{p['title']} | {CFG['name']}", p["desc"], T.article(p, body, related), root="../", jsonld=ld, og_type="article",
+    write(path, T.page(path, title(p['title']), p["desc"], T.article(p, body, related), root="../", jsonld=ld, og_type="article",
                        image=(BASE + f"photos/{p['photo']}.jpg") if p.get("photo") else None))
 
 
@@ -115,7 +133,7 @@ def topic_pages():
     for key, cat in CFG["cats"].items():
         items = [p for p in ORDER if p["cat"] == key]
         path = f"topics/{key}.html"
-        write(path, T.page(path, f"{cat['label']} | {CFG['name']}", cat["intro"], T.listing(cat["label"], cat["intro"], items, "../"),
+        write(path, T.page(path, title(cat['label']), cat["intro"], T.listing(cat["label"], cat["intro"], items, "../"),
                            root="../", jsonld=T.crumbs_ld([(cat["label"], path)])))
     path = "posts/index.html"
     write(path, T.page(path, f"All articles | {CFG['name']}", f"Every article on {CFG['name']}, newest first.",
@@ -124,13 +142,21 @@ def topic_pages():
 
 
 def home():
-    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": CFG["name"], "url": BASE, "description": CFG["tagline"]}]
+    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": CFG["name"], "url": BASE, "description": CFG["tagline"],
+           "inLanguage": "en-US", "publisher": PUBLISHER},
+          {"@context": "https://schema.org", **PUBLISHER, "description": CFG["tagline"]}]
     write("index.html", T.page("index.html", CFG["home_title"], CFG["home_desc"], T.home(ORDER), root="", jsonld=ld))
 
 
 def static():
     write("about.html", T.page("about.html", f"About {CFG['name']}", CFG["about_desc"], T.about(), root=""))
     write("404.html", T.page("404.html", f"Page not found | {CFG['name']}", "Page not found.", T.not_found(), root=f"/{REPO}/"))
+    write("privacy.html", T.page("privacy.html", title("Privacy policy"), f"How {CFG['name']} handles your data: no sign-ups, no tracking forms, and nothing sold.",
+                                 T.privacy(PRIVACY), root=""))
+    for name in ("share.png", "logo.png"):
+        shutil.copyfile(os.path.join(SRC, name), os.path.join(ROOT, name))
+    if CFG.get("indexnow_key"):
+        write(f"{CFG['indexnow_key']}.txt", CFG["indexnow_key"])
     write(".nojekyll", "")
     write("favicon.svg", T.favicon())
     shutil.copyfile(os.path.join(SRC, "style.css"), os.path.join(ROOT, "style.css"))
@@ -150,7 +176,7 @@ def static():
 
 def sitemap_feed():
     newest = ORDER[0]["date"] if ORDER else today
-    urls = [("", newest), ("posts/", newest), ("about.html", None)]
+    urls = [("", newest), ("posts/", newest), ("about.html", None), ("privacy.html", None)]
     urls += [(f"topics/{k}.html", newest) for k in CFG["cats"]]
     urls += [(f"tools/{n}", None) for n in sorted(os.listdir(os.path.join(SRC, "tools")))] if os.path.isdir(os.path.join(SRC, "tools")) else []
     urls += [(f"posts/{p['slug']}.html", p["date"]) for p in ORDER]
